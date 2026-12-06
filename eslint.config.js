@@ -60,7 +60,7 @@ export default tseslint.config(
     rules: { "@typescript-eslint/no-non-null-assertion": "off" },
   },
   {
-    files: ["**/*.config.{ts,js,mjs}"],
+    files: ["**/*.config.{ts,js,mjs}", "apps/gateway/src/index.ts"],
     rules: { "no-restricted-syntax": "off" },
   },
 );

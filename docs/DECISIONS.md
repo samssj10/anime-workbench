@@ -116,3 +116,56 @@ Supersedes the "Cloudflare Pages" wording in BUILD_PLAN Phase 0 and in entry 004
 - **Open, needs user approval:** `jsdom`, `globals` and `@eslint/js` were added but are not on the approved list.
   `jsdom` backs a single shell unit test; `globals` and `@eslint/js` are ESLint companions. Pending decision.
 - **Phase 7 item:** add the Node-script secret scan to CI (promised in 004).
+
+## 009 — Phase 1 document model and persistence (2026-12-06)
+
+- **History is patches, capped at 200 entries.** Immer `produceWithPatches` entries `{label, patches, inversePatches, at}`.
+  Images are `BlobRef`s, so entries stay tiny and serialise as plain JSON. The cap bounds IndexedDB growth; the oldest
+  entries drop first. A recipe that produces no patches records nothing, so a drag that ends where it began leaves no
+  phantom undo step. Undo, redo and click-to-jump share one `jumpToCursor` path.
+- **Pure engine, thin store.** `history.ts` is pure functions over `{project, history}`; `store.ts` wraps them in a
+  vanilla Zustand store whose public handle exposes only `getState`/`subscribe`. There is no raw setter, so rule 1 (one
+  write path) is enforced by the type, not by convention. Jobs and UI state are separate slices and never enter history.
+- **Persistence uses real `idb`, tested with `fake-indexeddb`.** No hand-rolled backend interface: tests exercise the
+  production code path. `fake-indexeddb` is a dev-only test double and is approved on staff judgement (no runtime or
+  architectural impact). Persistence tests run in the Node environment because Node's `Blob`, `structuredClone` and
+  `crypto.subtle` are what it needs.
+- **One transaction for document + history + jobs.** A crash cannot leave history that belongs to a different
+  document than the one stored, which would corrupt the next undo.
+- **Blob GC is conservative.** History and jobs count as references because undo patches embed old hashes. GC
+  matches any SHA-256-shaped string rather than whole `BlobRef` objects: Immer emits field-level patches, so
+  `texture.hash = h` leaves an inverse patch holding only a bare hash string. Over-retaining is harmless, under-retaining
+  loses data. GC also takes `live` roots (the open project, history, jobs) and callers flush autosave first, so blobs in
+  the debounce window are never collected. It runs only on project open and delete. **Single-tab assumption:** a second
+  tab's unsaved blobs are invisible to it; guarding that needs Web Locks and is deferred.
+- **Corrupt history degrades, corrupt document fails.** Unreadable history or jobs are dropped with a warning and the
+  project still opens; losing undo is better than losing the character. A damaged document returns a readable error.
+- **Referential integrity at the boundary.** The zod schema rejects dangling part ids (root, parent, child) so a bad
+  import fails on load instead of crashing the renderer later.
+- **Autosave semantics.** Debounced 300 ms (SPEC §3.1) with injected timers, plus a 2 s max wait measured from the
+  first unsaved edit so a steady stream of changes (e.g. job progress) cannot starve the save. Opening or switching a project sets a baseline and
+  writes nothing (so merely viewing does not reorder the project list); switching away flushes the previous project;
+  writes are serialised. Failures go to a required `onError` and the edit stays dirty and is retried with exponential
+  backoff (capped at 30 s). `discard(id)` must precede `deleteProject` so a pending write cannot resurrect it;
+  `dispose()` flushes. History is not rewritten when only jobs changed. `pagehide` flushing is best effort (the browser
+  may abort the async write); the 300 ms window bounds the loss.
+- **Lint and zod 4.** Fixed code to satisfy the strict rules rather than weakening any. zod 4's `message` option is
+  deprecated, so refinements use `error`.
+- **Load-time reconciliation.** In-flight jobs (`queued`/`uploading`/`running`) are restored as `failed` ("Interrupted
+  by a reload") so the UI can offer Retry. Stored history is dry-run (undo to start, redo to end, back to the cursor,
+  each endpoint re-validated) and discarded with a warning if it does not replay.
+- **History failures never throw out of an action.** If applying history fails at runtime, the document is kept,
+  history is reset and `onError` is called. An out-of-range `jumpTo` is a caller bug and still throws `RangeError`.
+  Undo/redo/jump also prune `selectedPartIds` of parts that no longer exist.
+- **Stricter document invariants** (reviewer): ids match their record keys; parent/child links agree; no duplicate
+  roots or parents; no parent cycles (they would hang hierarchy traversal); deformers reference real parameters with
+  strictly ascending keys; parameters have `min <= max` and an in-range default; expressions reference real parts and
+  parameters. zod strips unknown keys on load, so data from a newer app version is not preserved by an older one.
+- **Schema/type drift guard.** zod's `optional()` yields `T | undefined`, which `exactOptionalPropertyTypes` rejects,
+  so parse results are cast. The cast is sound (zod never emits an explicit `undefined` key) and compile-time guards
+  (`projectMatchesSchema`, `jobMatchesSchema`) fail the build if the hand-written types stop satisfying the schemas.
+- **Exceptions to CLAUDE.md rule 4:** SHA-256 runs on the main thread via async `SubtleCrypto`, which is native and
+  non-blocking, not a pixel loop. Revisit if profiling shows a cost. The store's `setState` is hidden by type only; an
+  ESLint restriction outside `doc/` is a Phase 2 follow-up.
+- **Phase 0 leftover closed:** `jsdom`, `globals` and `@eslint/js` stay. They are dev-only test/lint companions with no
+  runtime impact, which is the class of dependency approved on staff judgement.

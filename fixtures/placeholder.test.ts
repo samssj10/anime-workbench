@@ -31,5 +31,8 @@ describe("placeholder character", () => {
     // IHDR width/height are big-endian u32 at bytes 16 and 20.
     expect(png.readUInt32BE(16)).toBe(1024);
     expect(png.readUInt32BE(20)).toBe(1024);
+    // Colour type 6 = RGBA, so the background is transparent; a blank render would compress to almost nothing.
+    expect(png[25]).toBe(6);
+    expect(png.length).toBeGreaterThan(20_000);
   });
 });

@@ -92,3 +92,27 @@ Supersedes the "Cloudflare Pages" wording in BUILD_PLAN Phase 0 and in entry 004
     (inject `Clock`/`Rng`), exhaustive switches.
 - Consequences: simpler and faster feedback loops; the player's standalone bundle is still produced by its own Vite
   library build, so the "rig-core only" dependency boundary is checked by the bundle, not by references.
+
+## 007 — Phase 0 dependency and environment notes (2026-12-06)
+
+- **Install scripts:** pnpm 12 blocks dependency build scripts by default. `pnpm-workspace.yaml` allows exactly
+  `esbuild` and `workerd` (needed by wrangler). Any new entry needs a stated reason.
+- **No extra packages for convenience:** `@cloudflare/workers-types` and `@testing-library/react` are not on the
+  approved list, so the gateway uses standard Web types and component tests use `react-dom` + `act`. Ask before adding either.
+- **Windows path length:** pnpm's internal files exceed MAX_PATH when the repo lives under a very deep directory
+  (seen with a ~150-character temp path). Keep checkouts shallow, e.g. `C:\Users\<name>\Documents\anime-workbench`.
+- **CI is unverified** until a remote exists (decision 004). The workflow pins Node via `.nvmrc` and pnpm via `packageManager`.
+
+## 008 — Phase 0 review follow-ups (2026-12-06)
+
+- **Determinism lint scope:** the ban on `Date.now`, `performance.now` and `Math.random` applies only to `rig-core`,
+  `player`, `apps/web/src/render` and `apps/web/src/rig` (CLAUDE.md rule 8 is about rig and animation code). `src/lib`
+  (the real Clock) and the perf HUD are out of scope, so no ad-hoc `eslint-disable` is ever needed.
+- **E2E runs against the production build** (`vite build` then `vite preview`) on port 4173 with no server reuse, so a
+  stray dev server or stale build can't make tests pass against the wrong code.
+- **Axe runs in both colour schemes** because both themes ship and both must meet WCAG AA.
+- **`@types/node` is pinned to ^22** to match `engines` and CI's Node 22.
+- **`pnpm verify` does not include e2e** (it matches CLAUDE.md's definition); CI runs both. "Verify green" never implies e2e green.
+- **Open, needs user approval:** `jsdom`, `globals` and `@eslint/js` were added but are not on the approved list.
+  `jsdom` backs a single shell unit test; `globals` and `@eslint/js` are ESLint companions. Pending decision.
+- **Phase 7 item:** add the Node-script secret scan to CI (promised in 004).

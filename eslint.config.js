@@ -37,7 +37,24 @@ export default tseslint.config(
           selector: "ExportDefaultDeclaration",
           message: "Use named exports only.",
         },
+        {
+          selector: "ExportSpecifier[exported.name='default']",
+          message: "Use named exports only.",
+        },
       ],
+    },
+  },
+
+  // Determinism (CLAUDE.md rule 8): rig and animation code takes an injected Clock/Rng.
+  // src/lib (the real clock) and the HUD/perf harness are intentionally outside this scope.
+  {
+    files: [
+      "packages/rig-core/src/**/*.ts",
+      "packages/player/src/**/*.ts",
+      "apps/web/src/render/**/*.ts",
+      "apps/web/src/rig/**/*.ts",
+    ],
+    rules: {
       "no-restricted-properties": [
         "error",
         { object: "Math", property: "random", message: "Inject a seeded Rng from src/lib." },

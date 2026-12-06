@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = "5173";
+// Dedicated port so a developer's `pnpm dev` on 5173 can never be mistaken for the server under test.
+const PORT = "4173";
 const isCI = Boolean(process.env.CI);
 
 export default defineConfig({
@@ -30,9 +31,10 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `pnpm exec vite --port ${PORT} --strictPort`,
+    command: `pnpm exec vite build && pnpm exec vite preview --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: !isCI,
-    timeout: 60_000,
+    // A reused server could serve a stale build; always start our own.
+    reuseExistingServer: false,
+    timeout: 120_000,
   },
 });

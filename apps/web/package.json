@@ -12,8 +12,13 @@
   },
   "dependencies": {
     "@workbench/rig-core": "workspace:*",
+    "idb": "^8.0.4",
+    "immer": "^11.2.14",
+    "nanoid": "^6.0.2",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -21,6 +26,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "fake-indexeddb": "^6.2.9",
     "vite": "^8.4.1"
   }
 }

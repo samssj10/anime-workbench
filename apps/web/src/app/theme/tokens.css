@@ -1,0 +1,75 @@
+/* Design tokens. Dark is the default; light follows the OS unless data-theme overrides it. */
+:root {
+  --color-canvas: #14151a;
+  --color-surface: #1c1e25;
+  --color-border: #343744;
+  --color-text: #e8e9ee;
+  --color-text-muted: #a4a8b8;
+  --color-accent: #8ea2ff;
+  --color-focus: #ffd166;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-size-md: 0.9375rem;
+
+  --space-4: 1rem;
+  --topbar-height: 3rem;
+
+  --duration-fast: 120ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --color-canvas: #eef0f5;
+    --color-surface: #ffffff;
+    --color-border: #c9cddb;
+    --color-text: #1a1c23;
+    --color-text-muted: #4d5266;
+    --color-accent: #3a4fd1;
+    --color-focus: #8a5a00;
+
+    color-scheme: light;
+  }
+}
+
+:root[data-theme="light"] {
+  --color-canvas: #eef0f5;
+  --color-surface: #ffffff;
+  --color-border: #c9cddb;
+  --color-text: #1a1c23;
+  --color-text-muted: #4d5266;
+  --color-accent: #3a4fd1;
+  --color-focus: #8a5a00;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  line-height: 1.4;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

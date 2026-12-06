@@ -1,0 +1,25 @@
+.shell {
+  display: grid;
+  grid-template-rows: var(--topbar-height) 1fr;
+  height: 100dvh;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  padding-inline: var(--space-4);
+  background: var(--color-surface);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.main {
+  min-height: 0;
+  background: var(--color-canvas);
+}

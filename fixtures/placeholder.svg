@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Placeholder chibi (original, dev and test use only)</title>
+
+  <g id="back_hair">
+    <path fill="#5b3a8c" d="M512 130 C330 130 240 260 240 430 C240 560 220 690 250 790 C290 800 330 770 345 720 L345 560 L679 560 L679 720 C694 770 734 800 774 790 C804 690 784 560 784 430 C784 260 694 130 512 130 Z"/>
+  </g>
+
+  <g id="body">
+    <rect x="470" y="600" width="84" height="90" rx="20" fill="#ffe0cc"/>
+    <path fill="#2b3a67" d="M390 680 C430 700 594 700 634 680 L690 800 C660 830 364 830 334 800 Z"/>
+    <path fill="#f4f6ff" d="M440 690 L512 740 L584 690 L560 676 L512 706 L464 676 Z"/>
+    <path fill="#c0392b" d="M497 730 L527 730 L535 790 L512 810 L489 790 Z"/>
+    <ellipse cx="322" cy="770" rx="34" ry="78" fill="#2b3a67" transform="rotate(14 322 770)"/>
+    <ellipse cx="702" cy="770" rx="34" ry="78" fill="#2b3a67" transform="rotate(-14 702 770)"/>
+    <circle cx="300" cy="840" r="30" fill="#ffe0cc"/>
+    <circle cx="724" cy="840" r="30" fill="#ffe0cc"/>
+    <path fill="#1f2a4d" d="M350 800 C400 812 624 812 674 800 L720 900 C640 940 384 940 304 900 Z"/>
+    <rect x="410" y="900" width="64" height="70" rx="14" fill="#ffe0cc"/>
+    <rect x="550" y="900" width="64" height="70" rx="14" fill="#ffe0cc"/>
+    <ellipse cx="438" cy="978" rx="52" ry="28" fill="#3b2f2f"/>
+    <ellipse cx="586" cy="978" rx="52" ry="28" fill="#3b2f2f"/>
+  </g>
+
+  <g id="head">
+    <ellipse cx="512" cy="410" rx="235" ry="215" fill="#ffe0cc"/>
+    <ellipse cx="277" cy="440" rx="26" ry="42" fill="#ffd2b8"/>
+    <ellipse cx="747" cy="440" rx="26" ry="42" fill="#ffd2b8"/>
+  </g>
+
+  <g id="face">
+    <ellipse cx="385" cy="500" rx="46" ry="26" fill="#ff9aa8" opacity="0.55"/>
+    <ellipse cx="639" cy="500" rx="46" ry="26" fill="#ff9aa8" opacity="0.55"/>
+    <path d="M506 478 Q512 484 518 478" fill="none" stroke="#d98f7a" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <g id="eye_l">
+    <ellipse cx="410" cy="420" rx="52" ry="62" fill="#ffffff"/>
+    <circle cx="410" cy="430" r="40" fill="#3a8dde"/>
+    <circle cx="410" cy="432" r="20" fill="#14213d"/>
+    <circle cx="396" cy="414" r="11" fill="#ffffff"/>
+    <path d="M356 392 Q410 352 464 392" fill="none" stroke="#2a1f3d" stroke-width="12" stroke-linecap="round"/>
+  </g>
+  <g id="eye_r">
+    <ellipse cx="614" cy="420" rx="52" ry="62" fill="#ffffff"/>
+    <circle cx="614" cy="430" r="40" fill="#3a8dde"/>
+    <circle cx="614" cy="432" r="20" fill="#14213d"/>
+    <circle cx="600" cy="414" r="11" fill="#ffffff"/>
+    <path d="M560 392 Q614 352 668 392" fill="none" stroke="#2a1f3d" stroke-width="12" stroke-linecap="round"/>
+  </g>
+
+  <g id="brow_l">
+    <path d="M360 340 Q410 312 462 332" fill="none" stroke="#3d2a63" stroke-width="12" stroke-linecap="round"/>
+  </g>
+  <g id="brow_r">
+    <path d="M562 332 Q614 312 664 340" fill="none" stroke="#3d2a63" stroke-width="12" stroke-linecap="round"/>
+  </g>
+
+  <g id="mouth">
+    <path d="M478 540 Q512 570 546 540 Q512 552 478 540 Z" fill="#c0504d" stroke="#8c3a38" stroke-width="5" stroke-linejoin="round"/>
+  </g>
+
+  <g id="front_hair">
+    <path fill="#6b45a3" d="M277 410 C270 190 430 150 512 150 C600 150 760 190 747 410 C720 330 690 290 640 270 C610 330 560 350 512 300 C470 350 410 330 385 270 C335 290 305 330 277 410 Z"/>
+  </g>
+</svg>

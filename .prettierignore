@@ -1,0 +1,14 @@
+pnpm-lock.yaml
+dist
+.wrangler
+playwright-report
+test-results
+*.png
+*.webp
+
+# Human-authored kit documents: kept byte-for-byte as supplied
+.claude
+CLAUDE.md
+START_HERE.md
+docs/SPEC.md
+docs/BUILD_PLAN.md

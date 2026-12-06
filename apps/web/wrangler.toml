@@ -1,0 +1,8 @@
+# Static SPA served by Cloudflare Workers static assets (see docs/DECISIONS.md, entry 005).
+name = "anime-workbench"
+compatibility_date = "2026-12-01"
+preview_urls = true
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"

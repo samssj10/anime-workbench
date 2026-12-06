@@ -1,0 +1,14 @@
+{
+  "name": "@workbench/gateway",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  }
+}

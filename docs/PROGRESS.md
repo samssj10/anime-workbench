@@ -11,8 +11,8 @@ Update at the end of every session. Newest entry first. Keep each entry short an
 ## Measurements
 
 | Date | Metric | Value | Machine / browser | Notes |
-| --- | --- | --- | --- | --- |
-| | | | | |
+| ---- | ------ | ----- | ----------------- | ----- |
+|      |        |       |                   |       |
 
 ## Log
 

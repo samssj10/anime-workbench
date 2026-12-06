@@ -1,0 +1,19 @@
+{
+  "name": "@workbench/player",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@workbench/rig-core": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}

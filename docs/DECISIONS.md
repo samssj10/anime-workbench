@@ -12,22 +12,26 @@ These feed the README's "technical decisions" section and `docs/WRITEUP.md`.
 -->
 
 ## 001 — Renderer lives outside React (2026-12-06)
+
 - Context: the canvas updates every frame during idle animation, drags and scrubs.
 - Decision: a plain TypeScript WebGL2 renderer with its own rAF loop, reading the store via subscriptions. React renders panels only.
 - Alternatives: react-three-fiber or a React-driven canvas — rejected: per-frame reconciliation cost and less control over GPU resources.
 - Consequences: two worlds to keep in sync, solved by the single `commit()` write path.
 
 ## 002 — Shared rig-core package (2026-12-06)
+
 - Context: the editor and the exported runtime must deform meshes identically.
 - Decision: all rig types and deformation math live in `packages/rig-core`, a pure TS package with no DOM, used by both.
 - Consequences: the export round-trip test can assert pixel-equivalence.
 
 ## 003 — Hidden-area fill in two stages (2026-12-06)
+
 - Context: Gate A requires no holes on head turns, but the model gateway arrives later.
 - Decision: v1 push-pull fill (non-AI, worker) in Phase 6; v2 model inpainting in Phase 8 with v1 as fallback.
 - Consequences: the puppet is complete without any model dependency; AI improves quality instead of being load-bearing.
 
 ## 004 — Pre-build spec clarifications (2026-12-06)
+
 Resolved before Phase 0. Where these differ from SPEC.md, this entry wins.
 
 - **Git:** local repo only for now; no remote. CI and Cloudflare Pages config are written in Phase 0 but cannot be
@@ -57,6 +61,7 @@ Resolved before Phase 0. Where these differ from SPEC.md, this entry wins.
   and checks such as the secret scan are Node scripts, never `grep`.
 
 ## 005 — Hosting on Cloudflare Workers with static assets (2026-12-06)
+
 Supersedes the "Cloudflare Pages" wording in BUILD_PLAN Phase 0 and in entry 004. Based on Cloudflare docs checked 2026-12-06.
 
 - Context: the app is a static SPA plus one edge gateway; the free tier must cover both.
@@ -70,3 +75,20 @@ Supersedes the "Cloudflare Pages" wording in BUILD_PLAN Phase 0 and in entry 004
   free-plan availability is unconfirmed; recheck at implementation time.
 - Unconfirmed: Workers Builds free-plan build minutes. Cloudflare account setup is a one-time dashboard step for the user once a remote exists.
 - Node: the kit suggests Node 22 LTS; the machine has Node 24.13.1. `engines` will say `>=22`, CI will pin 22.
+
+## 006 — Toolchain versions and workspace layout (2026-12-06)
+
+- Context: the plan asks for project references, ESLint with typescript-eslint and jsx-a11y, and a Vitest workspace.
+  Current package metadata (checked 2026-12-06) constrains the choices.
+- Decision:
+  - **TypeScript 6.0.3**, not 7: typescript-eslint 8 supports `<6.1.0` only.
+  - **ESLint 9**, not 10: eslint-plugin-jsx-a11y declares peers up to ESLint 9. Revisit when the plugin supports 10.
+  - **Internal packages are consumed from source** (`exports` points at `src/index.ts`; Vite and Vitest transpile them).
+    Each package typechecks itself with `tsc --noEmit`, so TypeScript project references are not used. They would
+    force emitted declarations for packages that are never published, and add a build step before every typecheck.
+  - **Vitest 5 `projects`** in a root `vitest.config.ts` replaces the older `vitest.workspace.ts`; each package owns its config.
+  - Prettier ignores the human-authored kit documents (CLAUDE.md, SPEC, BUILD_PLAN, START_HERE, `.claude/`) so they stay as supplied.
+  - Lint rules encode CLAUDE.md: no `any`, no `!`, named exports only, no `Date.now`/`Math.random`/`performance.now`
+    (inject `Clock`/`Rng`), exhaustive switches.
+- Consequences: simpler and faster feedback loops; the player's standalone bundle is still produced by its own Vite
+  library build, so the "rig-core only" dependency boundary is checked by the bundle, not by references.

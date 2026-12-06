@@ -55,3 +55,18 @@ Resolved before Phase 0. Where these differ from SPEC.md, this entry wins.
   npm-run-all2: scripts use `pnpm -r`/`--filter` and small Node `.mjs` files.
 - **Windows:** `.gitattributes` forces LF, Prettier `endOfLine: "lf"`, `packageManager` and `engines` pin pnpm/Node,
   and checks such as the secret scan are Node scripts, never `grep`.
+
+## 005 — Hosting on Cloudflare Workers with static assets (2026-12-06)
+Supersedes the "Cloudflare Pages" wording in BUILD_PLAN Phase 0 and in entry 004. Based on Cloudflare docs checked 2026-12-06.
+
+- Context: the app is a static SPA plus one edge gateway; the free tier must cover both.
+- Decision: deploy `apps/web` as a Worker with static assets (`assets.not_found_handling = "single-page-application"`,
+  `preview_urls` on, built by Workers Builds) and `apps/gateway` as a separate Worker. Pages is not deprecated, but one
+  toolchain for both is simpler. Static asset requests are free and unlimited; only Worker invocations count toward the
+  free 100k requests/day, 10 ms CPU per request.
+- Gateway limits (Phase 7): strict 20 jobs/hour per IP via a SQLite-backed Durable Object (free plan allows these only).
+  KV holds the demo cache (reads only; free KV allows just 1,000 writes/day, so no counters). The Rate Limiting binding
+  only supports 10 s or 60 s windows with approximate per-location counts, so it is at most a burst guard, and its
+  free-plan availability is unconfirmed; recheck at implementation time.
+- Unconfirmed: Workers Builds free-plan build minutes. Cloudflare account setup is a one-time dashboard step for the user once a remote exists.
+- Node: the kit suggests Node 22 LTS; the machine has Node 24.13.1. `engines` will say `>=22`, CI will pin 22.

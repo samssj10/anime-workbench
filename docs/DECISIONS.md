@@ -36,6 +36,7 @@ Resolved before Phase 0. Where these differ from SPEC.md, this entry wins.
 
 - **Git:** local repo only for now; no remote. CI and Cloudflare Pages config are written in Phase 0 but cannot be
   verified until a remote exists. Phase 0's "CI passes on a PR" is therefore deferred, not dropped.
+  **Superseded:** the remote is `github.com/samssj10/anime-workbench`; CI passed on PR #1.
 - **Samples:** one original placeholder (SVG, rasterised to `fixtures/placeholder.png`) until Phase 8. Two more
   original samples are added before Gate B so "every sample" in Phase 11 means three. Final art is human-supplied in Phase 13.
 - **SVG rasterisation:** Playwright (already approved) screenshots the SVG in a Node script. No `sharp`/`resvg`.
@@ -101,7 +102,7 @@ Supersedes the "Cloudflare Pages" wording in BUILD_PLAN Phase 0 and in entry 004
   approved list, so the gateway uses standard Web types and component tests use `react-dom` + `act`. Ask before adding either.
 - **Windows path length:** pnpm's internal files exceed MAX_PATH when the repo lives under a very deep directory
   (seen with a ~150-character temp path). Keep checkouts shallow, e.g. `C:\Users\<name>\Documents\anime-workbench`.
-- **CI is unverified** until a remote exists (decision 004). The workflow pins Node via `.nvmrc` and pnpm via `packageManager`.
+- **CI** was unverified until the remote existed (decision 004); it has since passed on PR #1. The workflow pins Node via `.nvmrc` and pnpm via `packageManager`.
 
 ## 008 — Phase 0 review follow-ups (2026-12-06)
 

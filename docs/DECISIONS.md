@@ -1,0 +1,57 @@
+# Decisions
+
+Short architecture decision records. Append; never rewrite history — supersede with a new entry instead.
+These feed the README's "technical decisions" section and `docs/WRITEUP.md`.
+
+<!-- Template:
+## NNN — <title> (YYYY-MM-DD)
+- Context: what problem or ambiguity forced a choice
+- Decision: what we chose
+- Alternatives: what else was considered and why not
+- Consequences: what this makes easier / harder
+-->
+
+## 001 — Renderer lives outside React (2026-12-06)
+- Context: the canvas updates every frame during idle animation, drags and scrubs.
+- Decision: a plain TypeScript WebGL2 renderer with its own rAF loop, reading the store via subscriptions. React renders panels only.
+- Alternatives: react-three-fiber or a React-driven canvas — rejected: per-frame reconciliation cost and less control over GPU resources.
+- Consequences: two worlds to keep in sync, solved by the single `commit()` write path.
+
+## 002 — Shared rig-core package (2026-12-06)
+- Context: the editor and the exported runtime must deform meshes identically.
+- Decision: all rig types and deformation math live in `packages/rig-core`, a pure TS package with no DOM, used by both.
+- Consequences: the export round-trip test can assert pixel-equivalence.
+
+## 003 — Hidden-area fill in two stages (2026-12-06)
+- Context: Gate A requires no holes on head turns, but the model gateway arrives later.
+- Decision: v1 push-pull fill (non-AI, worker) in Phase 6; v2 model inpainting in Phase 8 with v1 as fallback.
+- Consequences: the puppet is complete without any model dependency; AI improves quality instead of being load-bearing.
+
+## 004 — Pre-build spec clarifications (2026-12-06)
+Resolved before Phase 0. Where these differ from SPEC.md, this entry wins.
+
+- **Git:** local repo only for now; no remote. CI and Cloudflare Pages config are written in Phase 0 but cannot be
+  verified until a remote exists. Phase 0's "CI passes on a PR" is therefore deferred, not dropped.
+- **Samples:** one original placeholder (SVG, rasterised to `fixtures/placeholder.png`) until Phase 8. Two more
+  original samples are added before Gate B so "every sample" in Phase 11 means three. Final art is human-supplied in Phase 13.
+- **SVG rasterisation:** Playwright (already approved) screenshots the SVG in a Node script. No `sharp`/`resvg`.
+- **Outfits:** keep `outfits: Record<Id, Expression>` as in the spec; `paramOffsets` is ignored for outfits. A separate type is not worth the duplication.
+- **Jobs:** `jobs` is not part of the history-tracked document. The store holds `{ project, jobs }`; jobs persist in
+  their own IndexedDB store and never pass through `commit()`. SPEC §5's `Project.jobs` is a logical view only.
+- **Mesh indices:** `Uint16Array` stays; the mesher asserts < 65,536 vertices per part.
+- **Keymap scopes:** every shortcut declares a scope (global, canvas, tray, text-input). Shortcuts are inert inside
+  text inputs and editable controls. Space-pan only applies when the canvas has focus.
+- **Screenshot baselines:** authoritative baselines are generated on Linux (CI/Playwright image) with a pixel tolerance.
+  On Windows, screenshot specs run in compare-only mode with a looser tolerance and never write baselines.
+- **Perf gates:** the 5-minute / 16 ms criterion cannot run under SwiftShader. It is a manual measurement on real
+  hardware (headed Chromium), recorded with the machine in PROGRESS.md. CI only checks a short synthetic budget.
+- **Export parity:** editor vs. player screenshot compared within a small tolerance (premultiplied alpha and atlas padding can differ by a few LSBs).
+- **zod and the player size budget:** the `rig.json` zod schema lives in a `rig-core` subpath (`rig-core/schema`) that
+  the player does not import; the player uses a small hand-written structural check. Keeps the < 30 KB target honest.
+- **Gateway tests:** the Worker is written as a plain `fetch(Request, env)` handler with injected storage, tested in
+  Vitest with Web `Request`/`Response`. No `@cloudflare/vitest-pool-workers`. `wrangler dev` is used for manual checks.
+- **Tooling approved as infrastructure** (dev-only, not runtime): typescript, vite, @vitejs/plugin-react, eslint,
+  typescript-eslint, eslint-plugin-react-hooks, eslint-plugin-jsx-a11y, prettier, @types/*. Avoid cross-env, rimraf and
+  npm-run-all2: scripts use `pnpm -r`/`--filter` and small Node `.mjs` files.
+- **Windows:** `.gitattributes` forces LF, Prettier `endOfLine: "lf"`, `packageManager` and `engines` pin pnpm/Node,
+  and checks such as the secret scan are Node scripts, never `grep`.
